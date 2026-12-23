@@ -121,3 +121,17 @@ jobs:
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: cosign sign --yes --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${DIGEST}"
+
+  # The single required status check on main. A skipped job counts as passed for
+  # a required check, so this always runs on pull requests and fails unless the
+  # image job (every matrix entry) succeeded.
+  pr-ok:
+    if: always() && github.event_name == 'pull_request'
+    needs: [image]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require the image job to have succeeded
+        env:
+          RESULT: ${{ needs.image.result }}
+        run: test "$RESULT" = success

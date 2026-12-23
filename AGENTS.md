@@ -68,6 +68,8 @@ Don't weaken these without discussing it; the README's security model depends on
 
 Actions are referenced by full version tag (`uses: owner/repo@vX.Y.Z`), and `.github/workflows/actions.lock` pins each one to a commit SHA. Never edit the lockfile by hand: after adding a workflow or changing a `uses:`, run `gh actions-lock` (`gh extension install github/gh-actions-lock`) and commit the result. Renovate updates both together. The `image` job verifies the lockfile before anything is built or published, on pushes to `main` and on pull requests.
 
+`pr-ok` is the required status check for pull requests: it fails unless `image` succeeded. Add new jobs that must pass before merging to its `needs` and its check.
+
 ## Container image
 
 Based on `ghcr.io/actions/actions-runner:<version>@<digest>` (Ubuntu 24.04), pinned by digest and updated by Renovate (`config:recommended`: the dockerfile manager handles the `FROM` line, the github-actions manager the workflow). The runner can't disable its self-update in JIT mode, so runner updates should be merged promptly; see the README.
