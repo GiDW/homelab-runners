@@ -33,9 +33,14 @@ jobs:
       # Secrets can't be used in `if:` directly.
       HAS_COSIGN_KEY: ${{ secrets.COSIGN_PRIVATE_KEY != '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+
+      # Fails if actions.lock is out of date or a pin doesn't verify upstream,
+      # before anything is built or published. Fix with `gh actions-lock`.
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
 
       - name: Extract versions
         id: ver
@@ -48,14 +53,14 @@ jobs:
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
-        uses: redhat-actions/podman-login@v2
+        uses: redhat-actions/podman-login@v2.0.1
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@v6.2.0
         with:
           images: ${{ env.IMAGE }}
           tags: |
@@ -68,7 +73,7 @@ jobs:
             org.opencontainers.image.description=Ephemeral GitHub Actions runner (${{ matrix.type }}) for rootless Podman
 
       - id: build
-        uses: redhat-actions/buildah-build@v3
+        uses: redhat-actions/buildah-build@v3.2.0
         with:
           context: .
           containerfiles: ${{ matrix.type }}/Containerfile
@@ -102,7 +107,7 @@ jobs:
 
       - id: push
         if: github.event_name != 'pull_request'
-        uses: redhat-actions/push-to-registry@v3
+        uses: redhat-actions/push-to-registry@v3.0.1
         with:
           tags: ${{ steps.build.outputs.tags }}
 

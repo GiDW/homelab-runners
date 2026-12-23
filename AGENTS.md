@@ -35,6 +35,7 @@ Run the linters for whatever you touched and fix what they report — don't leav
 shellcheck -s sh common/*.sh
 hadolint */Containerfile
 actionlint
+gh actions-lock --verify
 jq . renovate.json >/dev/null
 ```
 
@@ -64,6 +65,8 @@ Don't weaken these without discussing it; the README's security model depends on
 ## CI
 
 `.github/workflows/build.yml` builds each runner type with buildah on pushes to `main`, pull requests (build + checks only) and weekly, checks the image (capabilities, no setuid, no sudo, entrypoint fails cleanly without config), pushes to `ghcr.io/gidw/homelab-runners/<type>` and signs with cosign when `COSIGN_PRIVATE_KEY` is set. The runner version tag comes from the `FROM` line.
+
+Actions are referenced by full version tag (`uses: owner/repo@vX.Y.Z`), and `.github/workflows/actions.lock` pins each one to a commit SHA. Never edit the lockfile by hand: after adding a workflow or changing a `uses:`, run `gh actions-lock` (`gh extension install github/gh-actions-lock`) and commit the result. Renovate updates both together. The `image` job verifies the lockfile before anything is built or published, on pushes to `main` and on pull requests.
 
 ## Container image
 

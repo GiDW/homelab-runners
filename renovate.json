@@ -1,4 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"]
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "description": "Tagged verify/vX.Y.Z, which the github-actions manager doesn't see as a version, so it would never be bumped",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["github/gh-actions-lock"],
+      "overrideDatasource": "github-tags",
+      "versioning": "regex:^verify/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    }
+  ]
 }
