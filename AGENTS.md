@@ -22,6 +22,7 @@ This repository is **public**. Therefore:
 This repo has a **single maintainer**. Development conventions:
 
 - **Work directly on `main`.** No feature branches, no PRs are required — commit straight to `main`.
+- **Bypassing the rule on `main` is intentional.** The ruleset requires a pull request and the `pr-ok` check; it is there for Renovate and outside pull requests. The maintainer's direct pushes bypass it, so "Bypassed rule violations" in the push output is expected. Don't bypass it to merge a pull request.
 - **Linear history at all times.** Never create merge commits. When pulling, rebase (`git pull --rebase`); never `git merge`.
 - **Keep commits functionally separated** — one logical change per commit, with a clear, descriptive message.
 - **Squash before pushing when needed.** Local WIP/fixup commits should be squashed into functionally-coherent commits before they land on `main`.
